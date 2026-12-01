@@ -1,0 +1,13 @@
+# .github/metadata.yaml
+# Triaged by AI-assisted bulk pass (2026-04-29).
+description: "Swift implementation of RFC 5646: Tags for Identifying Languages."
+topics:
+  - standards
+  - rfc
+  - rfc-5646
+  - language-tags
+  - internationalization
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: standards
