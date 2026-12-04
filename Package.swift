@@ -11,7 +11,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "RFC 5646", targets: ["RFC 5646"])
+        .library(name: "IETF RFC 5646", targets: ["IETF RFC 5646"])
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
@@ -34,7 +34,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 5646",
+            name: "IETF RFC 5646",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
@@ -46,9 +46,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "RFC 5646 Tests",
+            name: "IETF RFC 5646 Tests",
             dependencies: [
-                .target(name: "RFC 5646")
+                .target(name: "IETF RFC 5646")
             ]
         ),
     ],

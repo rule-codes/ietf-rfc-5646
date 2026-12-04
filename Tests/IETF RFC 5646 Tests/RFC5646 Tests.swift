@@ -4,7 +4,7 @@ import ISO_3166
 import ISO_639
 import Testing
 
-@testable import RFC_5646
+@testable import IETF_RFC_5646
 
 enum `RFC5646 Tests` {}
 
