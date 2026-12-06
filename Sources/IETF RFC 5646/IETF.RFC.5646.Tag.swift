@@ -35,7 +35,7 @@ extension IETF.RFC.`5646` {
                 let bytes = Array(trimmed.utf8)
                 var result: [String] = []
                 var start = 0
-                bytes.indices.forEach { idx in
+                for idx in bytes.indices {
                     if bytes[idx] == 0x2D {
                         result.append(String(decoding: bytes[start..<idx], as: UTF8.self))
                         start = idx &+ 1
