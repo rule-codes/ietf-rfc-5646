@@ -1,6 +1,6 @@
 # ietf-rfc-5646
 
-Use this package when you need to check, store or compare a language tag such as `en-US` or `zh-Hans-CN` and want its subtags validated against ISO 639, ISO 15924 and ISO 3166. Start from `IETF.RFC.`5646`.Tag`. To build a tag from codes you already hold, use `IETF.RFC.`5646`.Tag.init(language:script:region:)`, or name a language alone by its ISO 639-1 code, as in `.nl`. For the language, script or region codes on their own, use swift-iso-639, swift-iso-15924 or swift-iso-3166.
+Use this package when you need to check, store or compare a language tag such as `en-US` or `zh-Hans-CN` and want its subtags validated against ISO 639, ISO 15924 and ISO 3166. Start from `IETF.RFC.`5646`.Tag`. To build a tag from codes you already hold, use `IETF.RFC.`5646`.Tag.init(language:script:region:)`, or name a language alone by its ISO 639-1 code, as in `.nl`. For the language, script or region codes on their own, use iso-639, iso-15924 or iso-3166.
 
 ## Laws
 
