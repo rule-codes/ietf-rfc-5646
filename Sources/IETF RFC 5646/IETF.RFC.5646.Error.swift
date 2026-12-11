@@ -2,7 +2,7 @@ import Standard_Library_Extensions
 
 extension IETF.RFC.`5646` {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Sendable, Equatable {
 
         case emptyTag
 

@@ -1,6 +1,6 @@
 extension IETF.RFC.`5646`.Tag.Region {
 
-    public struct Area: Sendable, Equatable, Hashable {
+    @frozen public struct Area: Sendable, Equatable, Hashable {
 
         public let value: String
 

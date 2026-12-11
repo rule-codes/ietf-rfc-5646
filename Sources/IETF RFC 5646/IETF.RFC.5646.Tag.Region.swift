@@ -2,7 +2,7 @@ public import ISO_3166
 
 extension IETF.RFC.`5646`.Tag {
 
-    public enum Region: Sendable, Equatable, Hashable {
+    @frozen public enum Region: Sendable, Equatable, Hashable {
 
         case alpha2(ISO.`3166`.Alpha2)
 

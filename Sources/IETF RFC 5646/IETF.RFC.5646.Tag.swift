@@ -6,7 +6,7 @@ import Standard_Library_Extensions
 
 extension IETF.RFC.`5646` {
 
-    public struct Tag: Sendable, Equatable, Hashable {
+    @frozen public struct Tag: Sendable, Equatable, Hashable {
 
         public let value: String
 
