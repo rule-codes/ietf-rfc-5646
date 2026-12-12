@@ -32,16 +32,15 @@ extension IETF.RFC.`5646` {
             }
 
             let subtags: [String] = {
-                let bytes = Array(trimmed.utf8)
+                let bytes = trimmed.utf8
                 var result: [String] = []
-                var start = 0
-                for idx in bytes.indices {
-                    if bytes[idx] == 0x2D {
-                        result.append(String(decoding: bytes[start..<idx], as: UTF8.self))
-                        start = idx &+ 1
-                    }
+                result.reserveCapacity(bytes.reduce(1) { count, byte in byte == 0x2D ? count + 1 : count })
+                var start = bytes.startIndex
+                for idx in bytes.indices where bytes[idx] == 0x2D {
+                    result.append(String(decoding: bytes[start..<idx], as: UTF8.self))
+                    start = bytes.index(after: idx)
                 }
-                result.append(String(decoding: bytes[start..<bytes.count], as: UTF8.self))
+                result.append(String(decoding: bytes[start..<bytes.endIndex], as: UTF8.self))
                 return result
             }()
             guard !subtags.isEmpty else {

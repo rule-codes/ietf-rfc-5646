@@ -21,6 +21,7 @@ extension IETF.RFC.`5646`.Tag.Parse: Parsing {
     @inlinable
     public func parse(_ input: inout Input) -> Output {
         var subtags: [Input] = []
+        subtags.reserveCapacity(Self.subtagCount(in: input))
 
         while input.startIndex < input.endIndex {
 
@@ -50,5 +51,23 @@ extension IETF.RFC.`5646`.Tag.Parse: Parsing {
         }
 
         return subtags
+    }
+}
+
+extension IETF.RFC.`5646`.Tag.Parse {
+    @inlinable
+    static func subtagCount(in input: Input) -> Int {
+        var count = 1
+        var idx = input.startIndex
+        while idx < input.endIndex {
+            let byte = input[idx]
+            if byte == 0x2D {
+                count += 1
+            } else if !((byte >= 0x41 && byte <= 0x5A) || (byte >= 0x61 && byte <= 0x7A) || (byte >= 0x30 && byte <= 0x39)) {
+                break
+            }
+            input.formIndex(after: &idx)
+        }
+        return count
     }
 }
