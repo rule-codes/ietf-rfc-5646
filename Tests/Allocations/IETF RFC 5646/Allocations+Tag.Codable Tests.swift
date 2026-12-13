@@ -5,22 +5,21 @@
     import Testing
 
     extension Allocations {
-        static let tag = try! IETF.RFC.`5646`.Tag("en-US")
-        static let encodedTag = try! JSONEncoder().encode(Self.tag)
-
         @Test
-        func `Tag encode by hand`() {
+        func `Tag encode by hand`() throws {
+            let tag = try IETF.RFC.`5646`.Tag("en-US")
             let encoder = JSONEncoder()
             Self.record("IETF.RFC.`5646`.Tag.encode(to:)", expected: 4) {
-                Benchmark.consume(try? encoder.encode(Self.tag))
+                do { Benchmark.consume(try encoder.encode(tag)) } catch {}
             }
         }
 
         @Test
-        func `Tag decode by hand`() {
+        func `Tag decode by hand`() throws {
+            let encodedTag = try JSONEncoder().encode(IETF.RFC.`5646`.Tag("en-US"))
             let decoder = JSONDecoder()
             Self.record("IETF.RFC.`5646`.Tag.init(from:)", expected: 6) {
-                Benchmark.consume(try? decoder.decode(IETF.RFC.`5646`.Tag.self, from: Self.encodedTag))
+                do { Benchmark.consume(try decoder.decode(IETF.RFC.`5646`.Tag.self, from: encodedTag)) } catch {}
             }
         }
     }

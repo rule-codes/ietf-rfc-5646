@@ -46,7 +46,6 @@
     extension Allocations {
         static let tagBytes = Array("en-Latn-US".utf8)
         static let tagInput = TagBytes(bytes: Self.tagBytes, start: 0, end: Self.tagBytes.count)
-        static let area = try! IETF.RFC.`5646`.Tag.Region.Area("419")
 
         @Test
         func `Tag parse init by hand`() {
@@ -71,23 +70,24 @@
         }
 
         @Test
-        func `Tag region area description by hand`() {
+        func `Tag region area description by hand`() throws {
+            let area = try IETF.RFC.`5646`.Tag.Region.Area("419")
             Self.record("IETF.RFC.`5646`.Tag.Region.Area.description", expected: 0) {
-                Benchmark.consume(Self.area.description)
+                Benchmark.consume(area.description)
             }
         }
 
         @Test
         func `Tag region area init by hand`() {
             Self.record("IETF.RFC.`5646`.Tag.Region.Area.init(_:)", expected: 0) {
-                Benchmark.consume(try? IETF.RFC.`5646`.Tag.Region.Area("419"))
+                do { Benchmark.consume(try IETF.RFC.`5646`.Tag.Region.Area("419")) } catch {}
             }
         }
 
         @Test
         func `Tag init by hand`() {
             Self.record("IETF.RFC.`5646`.Tag.init(_:)", expected: 1) {
-                Benchmark.consume(try? IETF.RFC.`5646`.Tag("en-Latn-US"))
+                do { Benchmark.consume(try IETF.RFC.`5646`.Tag("en-Latn-US")) } catch {}
             }
         }
     }
