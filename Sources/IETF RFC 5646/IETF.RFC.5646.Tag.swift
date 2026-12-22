@@ -6,7 +6,7 @@ import Standard_Library_Extensions
 
 extension IETF.RFC.`5646` {
 
-    @frozen public struct Tag: Sendable, Equatable, Hashable {
+    @frozen public struct Tag: Equatable, Hashable {
 
         public let value: String
 
@@ -228,7 +228,7 @@ extension IETF.RFC.`5646`.Tag {
     private static func parseVariant(_ subtag: String) throws(IETF.RFC.`5646`.Error) -> String {
         let normalized = subtag.lowercased()
 
-        let startsWithDigit = normalized.first?.ascii.isDigit ?? false
+        let startsWithDigit = normalized.first?.ascii.isDigit == true
         let minLength = startsWithDigit ? 4 : 5
         let maxLength = 8
 
@@ -256,15 +256,15 @@ extension IETF.RFC.`5646`.Tag {
     }
 
     private static func isVariant(_ subtag: String) -> Bool {
-        let startsWithDigit = subtag.first?.ascii.isDigit ?? false
+        let startsWithDigit = subtag.first?.ascii.isDigit == true
         let minLength = startsWithDigit ? 4 : 5
         return subtag.count >= minLength && subtag.count <= 8
             && subtag.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
     }
 
     private static func isExtensionSingleton(_ subtag: String) -> Bool {
-        subtag.count == 1 && subtag.lowercased() != "x" && (subtag.first?.isASCII ?? false)
-            && (subtag.first?.isLetter ?? false || subtag.first?.isNumber ?? false)
+        subtag.count == 1 && subtag.lowercased() != "x"
+            && subtag.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
     }
 
     private static func isPrivateUseSingleton(_ subtag: String) -> Bool {

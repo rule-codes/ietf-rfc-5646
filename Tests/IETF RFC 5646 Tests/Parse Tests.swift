@@ -28,4 +28,12 @@ extension `Parse Tests`.Unit {
         let subtags = IETF.RFC.`5646`.Tag.Parse<Collection.Slice.Bounded<UInt8>>().parse(&input)
         #expect(subtags.map(`Parse Tests`.Unit.text) == ["en", "Latn", "US"])
     }
+
+    @Test
+    func `Tag.Parse keeps digits in a subtag and stops at the first byte that is neither`() {
+        var input = Collection.Slice.Bounded<UInt8>(Array("sl-1994_x".utf8))
+        let subtags = IETF.RFC.`5646`.Tag.Parse<Collection.Slice.Bounded<UInt8>>().parse(&input)
+        #expect(subtags.map(`Parse Tests`.Unit.text) == ["sl", "1994"])
+        #expect(`Parse Tests`.Unit.text(input) == "_x")
+    }
 }

@@ -20,3 +20,17 @@ extension `Language Tag Boundary Tests` {
         }
     }
 }
+
+extension `Language Tag Boundary Tests`.`Language tag grammar boundaries` {
+    @Test
+    func `a three letter language and a digit extension singleton are read`() throws {
+        let tag = try IETF.RFC.`5646`.Tag("ast-0-abc")
+        #expect(tag.language.description == "ast")
+        #expect(tag.extensions.map(\.singleton) == ["0"])
+    }
+
+    @Test
+    func `a numeric area region describes itself by its code`() throws {
+        #expect(try IETF.RFC.`5646`.Tag.Region.Area("419").description == "419")
+    }
+}

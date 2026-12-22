@@ -1,6 +1,6 @@
 extension IETF.RFC.`5646`.Tag {
 
-    @frozen public struct Extension: Sendable, Equatable, Hashable {
+    @frozen public struct Extension: Equatable, Hashable {
 
         public let singleton: Character
 

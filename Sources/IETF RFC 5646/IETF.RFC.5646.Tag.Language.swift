@@ -2,7 +2,7 @@ public import ISO_639
 
 extension IETF.RFC.`5646`.Tag {
 
-    @frozen public enum Language: Sendable, Equatable, Hashable {
+    @frozen public enum Language: Equatable, Hashable {
 
         case iso639(ISO.`639`.LanguageCode)
 

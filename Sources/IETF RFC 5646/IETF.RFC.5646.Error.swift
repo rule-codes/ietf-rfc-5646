@@ -2,7 +2,7 @@ import Standard_Library_Extensions
 
 extension IETF.RFC.`5646` {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case emptyTag
 
@@ -31,3 +31,5 @@ extension IETF.RFC.`5646` {
         case invalidSubtagLength(String, expected: String)
     }
 }
+
+extension IETF.RFC.`5646`.Error: Swift.Hashable {}
