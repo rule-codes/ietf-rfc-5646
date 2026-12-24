@@ -23,6 +23,7 @@ let package = Package(
             url: "https://github.com/rule-codes/ascii",
             branch: "main"
         ),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-3166-1", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-15924", branch: "main"),
@@ -39,6 +40,7 @@ let package = Package(
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .product(name: "ASCII", package: "ascii"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "ISO 639", package: "iso-639"),
                 .product(name: "ISO 3166-1", package: "iso-3166-1"),
                 .product(name: "ISO 15924", package: "iso-15924"),
@@ -48,7 +50,11 @@ let package = Package(
         .testTarget(
             name: "IETF RFC 5646 Tests",
             dependencies: [
-                .target(name: "IETF RFC 5646")
+                .target(name: "IETF RFC 5646"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "ISO 639", package: "iso-639"),
+                .product(name: "ISO 3166-1", package: "iso-3166-1"),
+                .product(name: "ISO 15924", package: "iso-15924"),
             ]
         ),
     ],

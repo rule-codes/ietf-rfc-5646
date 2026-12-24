@@ -10,7 +10,7 @@ extension IETF.RFC.`5646`.Tag {
 
         case area(Area)
 
-        case reserved(String)
+        case other(Code)
     }
 }
 
@@ -18,7 +18,7 @@ extension IETF.RFC.`5646`.Tag.Region: CustomStringConvertible {
     public var description: String {
         switch self {
         case .alpha2(let code):
-            return code.value
+            return code.value.uppercased()
 
         case .numeric(let code):
             return code.value
@@ -26,27 +26,31 @@ extension IETF.RFC.`5646`.Tag.Region: CustomStringConvertible {
         case .area(let code):
             return code.value
 
-        case .reserved(let code):
-            return code
+        case .other(let code):
+            return code.value
         }
     }
 }
 
 extension IETF.RFC.`5646`.Tag.Region {
 
-    static let reservedCodes: Set<String> = [
-        "AC", "CP", "CQ", "DG", "EA", "EU", "EZ", "IC", "TA", "UN",
-        "AN", "BU", "CS", "DD", "FX", "NT", "SU", "TP", "YD", "YU", "ZR",
-        "AA", "ZZ",
-    ]
-
-    static func isReserved(_ code: String) -> Bool {
-        guard code.count == 2, code.allSatisfy({ $0.isASCII && $0.isUppercase }) else {
-            return false
+    init(_ code: Code) {
+        if code.value.utf8.count == 2 {
+            do throws(ISO.`3166`.`1`.Alpha2.Error) {
+                self = .alpha2(try ISO.`3166`.`1`.Alpha2(code.value))
+            } catch {
+                self = .other(code)
+            }
+            return
         }
-        if reservedCodes.contains(code) {
-            return true
+        do throws(ISO.`3166`.`1`.Numeric.Error) {
+            self = .numeric(try ISO.`3166`.`1`.Numeric(code.value))
+        } catch {
+            do throws(IETF.RFC.`5646`.Error) {
+                self = .area(try Area(code.value))
+            } catch {
+                self = .other(code)
+            }
         }
-        return code.first == "X" || (code.first == "Q" && code.last.map { $0 >= "M" } == true)
     }
 }

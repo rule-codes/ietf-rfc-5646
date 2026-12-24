@@ -18,7 +18,7 @@ extension `RFC5646 Tests` {
             func `Tag: Simple language codes`() throws {
                 let en = try IETF.RFC.`5646`.Tag("en")
                 #expect(en.value == "en")
-                #expect(en.language.description == "en")
+                #expect(en.language?.description == "en")
                 #expect(en.script == nil)
                 #expect(en.region == nil)
                 #expect(en.variants.isEmpty)
@@ -26,10 +26,10 @@ extension `RFC5646 Tests` {
                 #expect(en.privateUse.isEmpty)
 
                 let fr = try IETF.RFC.`5646`.Tag("fr")
-                #expect(fr.language.description == "fr")
+                #expect(fr.language?.description == "fr")
 
                 let de = try IETF.RFC.`5646`.Tag("de")
-                #expect(de.language.description == "de")
+                #expect(de.language?.description == "de")
             }
 
             @Test
@@ -37,9 +37,9 @@ extension `RFC5646 Tests` {
                 let en1 = try IETF.RFC.`5646`.Tag("en")
                 let en2 = try IETF.RFC.`5646`.Tag("EN")
                 let en3 = try IETF.RFC.`5646`.Tag("En")
-                #expect(en1.language.description == "en")
-                #expect(en2.language.description == "en")
-                #expect(en3.language.description == "en")
+                #expect(en1.language?.description == "en")
+                #expect(en2.language?.description == "en")
+                #expect(en3.language?.description == "en")
                 #expect(en1 == en2)
                 #expect(en2 == en3)
             }
@@ -48,23 +48,23 @@ extension `RFC5646 Tests` {
             func `Tag: Language with alpha-2 region`() throws {
                 let enUS = try IETF.RFC.`5646`.Tag("en-US")
                 #expect(enUS.value == "en-US")
-                #expect(enUS.language.description == "en")
+                #expect(enUS.language?.description == "en")
                 #expect(enUS.script == nil)
                 #expect(enUS.region == .alpha2(try ISO.`3166`.`1`.Alpha2("US")))
 
                 let frFR = try IETF.RFC.`5646`.Tag("fr-FR")
-                #expect(frFR.language.description == "fr")
+                #expect(frFR.language?.description == "fr")
                 #expect(frFR.region == .alpha2(try ISO.`3166`.`1`.Alpha2("FR")))
 
                 let deDE = try IETF.RFC.`5646`.Tag("de-DE")
-                #expect(deDE.language.description == "de")
+                #expect(deDE.language?.description == "de")
                 #expect(deDE.region == .alpha2(try ISO.`3166`.`1`.Alpha2("DE")))
             }
 
             @Test
             func `Tag: Language with numeric region`() throws {
                 let en840 = try IETF.RFC.`5646`.Tag("en-840")
-                #expect(en840.language.description == "en")
+                #expect(en840.language?.description == "en")
                 #expect(en840.region == .numeric(try ISO.`3166`.`1`.Numeric("840")))
             }
 
@@ -77,21 +77,19 @@ extension `RFC5646 Tests` {
                 let en001 = try IETF.RFC.`5646`.Tag("en-001")
                 #expect(en001.region == .area(try IETF.RFC.`5646`.Tag.Region.Area("001")))
 
-                #expect(throws: IETF.RFC.`5646`.Error.invalidRegionSubtag("999")) {
-                    try IETF.RFC.`5646`.Tag("en-999")
-                }
+                #expect(try IETF.RFC.`5646`.Tag("en-999").region == .other(IETF.RFC.`5646`.Tag.Region.Code("999")))
             }
 
             @Test
             func `Tag: Language with a reserved region in the IANA registry`() throws {
                 let enDG = try IETF.RFC.`5646`.Tag("en-dg")
                 #expect(enDG.value == "en-DG")
-                #expect(enDG.region == .reserved("DG"))
+                #expect(enDG.region == .other(try IETF.RFC.`5646`.Tag.Region.Code("DG")))
 
-                #expect(try IETF.RFC.`5646`.Tag("sq-XK").region == .reserved("XK"))
-                #expect(try IETF.RFC.`5646`.Tag("en-QM").region == .reserved("QM"))
-                #expect(try IETF.RFC.`5646`.Tag("en-ZZ").region == .reserved("ZZ"))
-                #expect(try IETF.RFC.`5646`.Tag("de-DD").region == .reserved("DD"))
+                #expect(try IETF.RFC.`5646`.Tag("sq-XK").region == .other(try IETF.RFC.`5646`.Tag.Region.Code("XK")))
+                #expect(try IETF.RFC.`5646`.Tag("en-QM").region == .other(try IETF.RFC.`5646`.Tag.Region.Code("QM")))
+                #expect(try IETF.RFC.`5646`.Tag("en-ZZ").region == .other(try IETF.RFC.`5646`.Tag.Region.Code("ZZ")))
+                #expect(try IETF.RFC.`5646`.Tag("de-DD").region == .other(try IETF.RFC.`5646`.Tag.Region.Code("DD")))
             }
 
             @Test
@@ -108,16 +106,16 @@ extension `RFC5646 Tests` {
             func `Tag: Language with script`() throws {
                 let zhHans = try IETF.RFC.`5646`.Tag("zh-Hans")
                 #expect(zhHans.value == "zh-Hans")
-                #expect(zhHans.language.description == "zh")
-                #expect(zhHans.script == ISO.`15924`.Alpha4.Hans)
+                #expect(zhHans.language?.description == "zh")
+                #expect(zhHans.script == .iso15924(.Hans))
                 #expect(zhHans.region == nil)
 
                 let zhHant = try IETF.RFC.`5646`.Tag("zh-Hant")
-                #expect(zhHant.script == ISO.`15924`.Alpha4.Hant)
+                #expect(zhHant.script == .iso15924(.Hant))
 
                 let srCyrl = try IETF.RFC.`5646`.Tag("sr-Cyrl")
-                #expect(srCyrl.language.description == "sr")
-                #expect(srCyrl.script == ISO.`15924`.Alpha4.Cyrl)
+                #expect(srCyrl.language?.description == "sr")
+                #expect(srCyrl.script == .iso15924(.Cyrl))
             }
 
             @Test
@@ -125,38 +123,38 @@ extension `RFC5646 Tests` {
                 let zh1 = try IETF.RFC.`5646`.Tag("zh-Hans")
                 let zh2 = try IETF.RFC.`5646`.Tag("zh-HANS")
                 let zh3 = try IETF.RFC.`5646`.Tag("zh-hans")
-                #expect(zh1.script?.value == "Hans")
-                #expect(zh2.script?.value == "Hans")
-                #expect(zh3.script?.value == "Hans")
+                #expect(zh1.script?.description == "Hans")
+                #expect(zh2.script?.description == "Hans")
+                #expect(zh3.script?.description == "Hans")
             }
 
             @Test
             func `Tag: Language with script and region`() throws {
                 let zhHansCN = try IETF.RFC.`5646`.Tag("zh-Hans-CN")
                 #expect(zhHansCN.value == "zh-Hans-CN")
-                #expect(zhHansCN.language.description == "zh")
-                #expect(zhHansCN.script == ISO.`15924`.Alpha4.Hans)
+                #expect(zhHansCN.language?.description == "zh")
+                #expect(zhHansCN.script == .iso15924(.Hans))
                 #expect(zhHansCN.region == .alpha2(try ISO.`3166`.`1`.Alpha2("CN")))
 
                 let zhHantTW = try IETF.RFC.`5646`.Tag("zh-Hant-TW")
-                #expect(zhHantTW.script == ISO.`15924`.Alpha4.Hant)
+                #expect(zhHantTW.script == .iso15924(.Hant))
                 #expect(zhHantTW.region == .alpha2(try ISO.`3166`.`1`.Alpha2("TW")))
 
                 let srLatnRS = try IETF.RFC.`5646`.Tag("sr-Latn-RS")
-                #expect(srLatnRS.language.description == "sr")
-                #expect(srLatnRS.script == ISO.`15924`.Alpha4.Latn)
+                #expect(srLatnRS.language?.description == "sr")
+                #expect(srLatnRS.script == .iso15924(.Latn))
                 #expect(srLatnRS.region == .alpha2(try ISO.`3166`.`1`.Alpha2("RS")))
             }
 
             @Test
             func `Tag: Language with variant`() throws {
                 let deCH1996 = try IETF.RFC.`5646`.Tag("de-CH-1996")
-                #expect(deCH1996.language.description == "de")
+                #expect(deCH1996.language?.description == "de")
                 #expect(deCH1996.region == .alpha2(try ISO.`3166`.`1`.Alpha2("CH")))
                 #expect(deCH1996.variants == ["1996"])
 
                 let enUSposix = try IETF.RFC.`5646`.Tag("en-US-posix")
-                #expect(enUSposix.language.description == "en")
+                #expect(enUSposix.language?.description == "en")
                 #expect(enUSposix.region == .alpha2(try ISO.`3166`.`1`.Alpha2("US")))
                 #expect(enUSposix.variants == ["posix"])
             }
@@ -164,14 +162,14 @@ extension `RFC5646 Tests` {
             @Test
             func `Tag: Multiple variants`() throws {
                 let tag = try IETF.RFC.`5646`.Tag("sl-rozaj-biske")
-                #expect(tag.language.description == "sl")
+                #expect(tag.language?.description == "sl")
                 #expect(tag.variants == ["rozaj", "biske"])
             }
 
             @Test
             func `Tag: Language with extension`() throws {
                 let tag = try IETF.RFC.`5646`.Tag("en-US-u-ca-gregory")
-                #expect(tag.language.description == "en")
+                #expect(tag.language?.description == "en")
                 #expect(tag.region == .alpha2(try ISO.`3166`.`1`.Alpha2("US")))
                 #expect(tag.extensions.count == 1)
                 #expect(tag.extensions[0].singleton == "u")
@@ -191,7 +189,7 @@ extension `RFC5646 Tests` {
             @Test
             func `Tag: Language with private use`() throws {
                 let tag = try IETF.RFC.`5646`.Tag("en-US-x-internal")
-                #expect(tag.language.description == "en")
+                #expect(tag.language?.description == "en")
                 #expect(tag.region == .alpha2(try ISO.`3166`.`1`.Alpha2("US")))
                 #expect(tag.privateUse == ["internal"])
             }
@@ -199,7 +197,7 @@ extension `RFC5646 Tests` {
             @Test
             func `Tag: Multiple private use subtags`() throws {
                 let tag = try IETF.RFC.`5646`.Tag("en-x-foo-bar-baz")
-                #expect(tag.language.description == "en")
+                #expect(tag.language?.description == "en")
                 #expect(tag.privateUse == ["foo", "bar", "baz"])
             }
 
@@ -207,15 +205,15 @@ extension `RFC5646 Tests` {
             func `Tag: Private use with valid language`() throws {
 
                 let tag = try IETF.RFC.`5646`.Tag("en-x-private")
-                #expect(tag.language.description == "en")
+                #expect(tag.language?.description == "en")
                 #expect(tag.privateUse == ["private"])
             }
 
             @Test
             func `Tag: Complex tag with all components`() throws {
                 let tag = try IETF.RFC.`5646`.Tag("zh-Hans-CN-rozaj-u-ca-chinese-x-private")
-                #expect(tag.language.description == "zh")
-                #expect(tag.script == ISO.`15924`.Alpha4.Hans)
+                #expect(tag.language?.description == "zh")
+                #expect(tag.script == .iso15924(.Hans))
                 #expect(tag.region == .alpha2(try ISO.`3166`.`1`.Alpha2("CN")))
                 #expect(tag.variants == ["rozaj"])
                 #expect(tag.extensions.count == 1)
@@ -250,7 +248,7 @@ extension `RFC5646 Tests` {
 
                 let tag = try IETF.RFC.`5646`.Tag(substring)
                 #expect(tag.value == "en-US")
-                #expect(tag.language.description == "en")
+                #expect(tag.language?.description == "en")
                 #expect(tag.region == .alpha2(try ISO.`3166`.`1`.Alpha2("US")))
             }
 
@@ -263,8 +261,8 @@ extension `RFC5646 Tests` {
 
                 let tag = try IETF.RFC.`5646`.Tag(slice)
                 #expect(tag.value == "zh-Hans-CN")
-                #expect(tag.language.description == "zh")
-                #expect(tag.script == ISO.`15924`.Alpha4.Hans)
+                #expect(tag.language?.description == "zh")
+                #expect(tag.script == .iso15924(.Hans))
                 #expect(tag.region == .alpha2(try ISO.`3166`.`1`.Alpha2("CN")))
             }
 
@@ -284,17 +282,13 @@ extension `RFC5646 Tests` {
         struct `Edge Case` {
 
             @Test
-            func `Tag: Duplicate variant throws`() {
-                #expect(throws: IETF.RFC.`5646`.Error.duplicateVariant("1996")) {
-                    try IETF.RFC.`5646`.Tag("de-CH-1996-1996")
-                }
+            func `Tag: A duplicate variant is read and reported`() throws {
+                #expect(try IETF.RFC.`5646`.Tag("de-CH-1996-1996").repeated == ["1996"])
             }
 
             @Test
-            func `Tag: Duplicate extension singleton throws`() {
-                #expect(throws: IETF.RFC.`5646`.Error.duplicateExtensionSingleton("u")) {
-                    try IETF.RFC.`5646`.Tag("en-u-ca-gregory-u-nu-thai")
-                }
+            func `Tag: A duplicate extension singleton is read and reported`() throws {
+                #expect(try IETF.RFC.`5646`.Tag("en-u-ca-gregory-u-nu-thai").repeated == ["u"])
             }
 
             @Test
@@ -303,7 +297,7 @@ extension `RFC5646 Tests` {
                     try IETF.RFC.`5646`.Tag("")
                 }
 
-                #expect(throws: IETF.RFC.`5646`.Error.emptyTag) {
+                #expect(throws: IETF.RFC.`5646`.Error.invalidCharacters("   ")) {
                     try IETF.RFC.`5646`.Tag("   ")
                 }
             }
@@ -320,37 +314,27 @@ extension `RFC5646 Tests` {
             }
 
             @Test
-            func `Tag: Invalid script subtag`() throws {
+            func `Tag: A script the table does not list is well-formed`() throws {
+                let tag = try IETF.RFC.`5646`.Tag("en-Xxxx")
+                #expect(tag.script == .other(try IETF.RFC.`5646`.Tag.Script.Code("xxxx")))
+                #expect(tag.unlisted == ["Xxxx"])
 
-                #expect(throws: IETF.RFC.`5646`.Error.invalidScriptSubtag("Xxxx")) {
-                    try IETF.RFC.`5646`.Tag("en-Xxxx")
-                }
+                #expect(try IETF.RFC.`5646`.Tag("en-Lat").extendedLanguages == ["lat"])
 
-                #expect(throws: IETF.RFC.`5646`.Error.invalidSubtagOrder("en-Lat")) {
-                    try IETF.RFC.`5646`.Tag("en-Lat")
-                }
+                let variant = try IETF.RFC.`5646`.Tag("en-latnn")
+                #expect(variant.variants == ["latnn"])
+            }
 
-                let tag = try IETF.RFC.`5646`.Tag("en-latnn")
-                #expect(tag.variants == ["latnn"])
+            @Test(arguments: ["en-UK", "en-QL", "en-999", "en-830"])
+            func `Tag: A region the tables do not list is well-formed`(_ text: String) throws {
+                let tag = try IETF.RFC.`5646`.Tag(text)
+                #expect(tag.unlisted == [String(text.dropFirst(3))])
             }
 
             @Test
-            func `Tag: Invalid region subtag`() {
-
-                #expect(throws: IETF.RFC.`5646`.Error.invalidSubtagOrder("en-USA")) {
-                    try IETF.RFC.`5646`.Tag("en-USA")
-                }
-
+            func `Tag: An extension needs a subtag`() {
                 #expect(throws: IETF.RFC.`5646`.Error.invalidExtension("u")) {
                     try IETF.RFC.`5646`.Tag("en-u")
-                }
-
-                #expect(throws: IETF.RFC.`5646`.Error.invalidRegionSubtag("UK")) {
-                    try IETF.RFC.`5646`.Tag("en-UK")
-                }
-
-                #expect(throws: IETF.RFC.`5646`.Error.invalidRegionSubtag("QL")) {
-                    try IETF.RFC.`5646`.Tag("en-QL")
                 }
             }
         }

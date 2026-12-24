@@ -1,18 +1,17 @@
 import ASCII
-public import ISO_15924
-import ISO_3166_1
-import ISO_639
 import Standard_Library_Extensions
 
 extension IETF.RFC.`5646` {
 
-    @frozen public struct Tag: Equatable, Hashable {
+    @frozen public struct Tag {
 
         public let value: String
 
-        public let language: Language
+        public let language: Language?
 
-        public let script: ISO.`15924`.Alpha4?
+        public let extendedLanguages: [String]
+
+        public let script: Script?
 
         public let region: Region?
 
@@ -22,17 +21,24 @@ extension IETF.RFC.`5646` {
 
         public let privateUse: [String]
 
+        public let grandfathered: Grandfathered?
+
         public init(_ value: some StringProtocol) throws(IETF.RFC.`5646`.Error) {
-            let trimmed = String(value.trimming(where: { $0 == " " || $0 == "\t" }))
-            guard !trimmed.isEmpty else {
+            let text = String(value)
+            guard !text.isEmpty else {
                 throw IETF.RFC.`5646`.Error.emptyTag
             }
-            guard trimmed.allSatisfy({ $0.isASCII }) else {
-                throw IETF.RFC.`5646`.Error.invalidCharacters(trimmed)
+            guard text.allSatisfy({ $0.ascii.isLetter || $0.ascii.isDigit || $0 == "-" }) else {
+                throw IETF.RFC.`5646`.Error.invalidCharacters(text)
+            }
+
+            if let grandfathered = Grandfathered(text) {
+                self.init(grandfathered: grandfathered)
+                return
             }
 
             let subtags: [String] = {
-                let bytes = trimmed.utf8
+                let bytes = text.utf8
                 var result: [String] = []
                 result.reserveCapacity(bytes.reduce(1) { count, byte in byte == 0x2D ? count + 1 : count })
                 var start = bytes.startIndex
@@ -43,232 +49,190 @@ extension IETF.RFC.`5646` {
                 result.append(String(decoding: bytes[start..<bytes.endIndex], as: UTF8.self))
                 return result
             }()
-            guard !subtags.isEmpty else {
-                throw IETF.RFC.`5646`.Error.emptyTag
-            }
 
             var index = 0
 
-            guard index < subtags.count else {
-                throw IETF.RFC.`5646`.Error.missingLanguageSubtag
-            }
-            let languageSubtag = try Self.parseLanguage(subtags[index])
-            index += 1
+            var language: Language?
+            var extendedLanguages: [String] = []
+            var script: Script?
+            var region: Region?
+            var variants: [String] = []
+            var extensions: [Extension] = []
 
-            var scriptSubtag: ISO.`15924`.Alpha4?
-            if index < subtags.count, Self.looksLikeScript(subtags[index]) {
-                scriptSubtag = try Self.parseScript(subtags[index])
+            if !Self.isPrivateUseSingleton(subtags[0]) {
+                let code = try Language.Code(subtags[0])
+                language = Language(code)
                 index += 1
-            }
 
-            var regionSubtag: Region?
-            if index < subtags.count, Self.looksLikeRegion(subtags[index]) {
-                regionSubtag = try Self.parseRegion(subtags[index])
-                index += 1
-            }
-
-            var variantSubtags: [String] = []
-            while index < subtags.count, Self.isVariant(subtags[index]) {
-                let variant = try Self.parseVariant(subtags[index])
-
-                if variantSubtags.contains(variant) {
-                    throw IETF.RFC.`5646`.Error.duplicateVariant(variant)
-                }
-                variantSubtags.append(variant)
-                index += 1
-            }
-
-            var extensionSubtags: [Extension] = []
-            var seenSingletons = Set<Character>()
-            while index < subtags.count, Self.isExtensionSingleton(subtags[index]) {
-                guard let singleton = subtags[index].lowercased().first else {
-                    throw IETF.RFC.`5646`.Error.invalidExtension(subtags[index])
+                if code.value.utf8.count <= 3 {
+                    while index < subtags.count, extendedLanguages.count < 3, Self.isExtendedLanguage(subtags[index]) {
+                        extendedLanguages.append(subtags[index].lowercased())
+                        index += 1
+                    }
                 }
 
-                if seenSingletons.contains(singleton) {
-                    throw IETF.RFC.`5646`.Error.duplicateExtensionSingleton(singleton)
-                }
-                seenSingletons.insert(singleton)
-
-                index += 1
-                var extensionValues: [String] = []
-
-                while index < subtags.count,
-                    !Self.isExtensionSingleton(subtags[index]),
-                    !Self.isPrivateUseSingleton(subtags[index])
-                {
-                    extensionValues.append(subtags[index])
+                if index < subtags.count, Self.isScript(subtags[index]) {
+                    script = Script(try Script.Code(subtags[index]))
                     index += 1
                 }
 
-                guard !extensionValues.isEmpty else {
-                    throw IETF.RFC.`5646`.Error.invalidExtension(String(singleton))
-                }
-                guard extensionValues.allSatisfy({ (2...8).contains($0.count) && $0.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) } })
-                else {
-                    throw IETF.RFC.`5646`.Error.invalidExtension(String(value))
+                if index < subtags.count, Self.isRegion(subtags[index]) {
+                    region = Region(try Region.Code(subtags[index]))
+                    index += 1
                 }
 
-                extensionSubtags.append(Extension(singleton: singleton, values: extensionValues))
+                while index < subtags.count, Self.isVariant(subtags[index]) {
+                    variants.append(subtags[index].lowercased())
+                    index += 1
+                }
+
+                while index < subtags.count, Self.isExtensionSingleton(subtags[index]) {
+                    guard let singleton = subtags[index].lowercased().first else {
+                        throw IETF.RFC.`5646`.Error.invalidExtension(text)
+                    }
+                    index += 1
+
+                    var values: [String] = []
+                    while index < subtags.count, (2...8).contains(subtags[index].utf8.count) {
+                        values.append(subtags[index].lowercased())
+                        index += 1
+                    }
+                    guard !values.isEmpty else {
+                        throw IETF.RFC.`5646`.Error.invalidExtension(String(singleton))
+                    }
+
+                    extensions.append(Extension(singleton: singleton, values: values))
+                }
             }
 
-            var privateUseSubtags: [String] = []
+            var privateUse: [String] = []
             if index < subtags.count, Self.isPrivateUseSingleton(subtags[index]) {
                 index += 1
                 while index < subtags.count {
-                    privateUseSubtags.append(subtags[index])
+                    privateUse.append(subtags[index].lowercased())
                     index += 1
                 }
-                guard !privateUseSubtags.isEmpty,
-                    privateUseSubtags.allSatisfy({ (1...8).contains($0.count) && $0.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) } })
-                else {
-                    throw IETF.RFC.`5646`.Error.invalidPrivateUse(String(value))
+                guard !privateUse.isEmpty, privateUse.allSatisfy({ (1...8).contains($0.utf8.count) }) else {
+                    throw IETF.RFC.`5646`.Error.invalidPrivateUse(text)
                 }
             }
 
             guard index == subtags.count else {
-                throw IETF.RFC.`5646`.Error.invalidSubtagOrder(String(value))
+                throw IETF.RFC.`5646`.Error.invalidSubtagOrder(text)
             }
 
-            var canonical = languageSubtag.description
-            if let script = scriptSubtag {
-                canonical += "-\(script.value)"
-            }
-            if let region = regionSubtag {
-
-                canonical += "-\(region.description.uppercased())"
-            }
-            for variant in variantSubtags {
-                canonical += "-\(variant)"
-            }
-            for ext in extensionSubtags {
-                canonical += "-\(ext.singleton)"
-                for val in ext.values {
-                    canonical += "-\(val)"
-                }
-            }
-            if !privateUseSubtags.isEmpty {
-                canonical += "-x"
-                for val in privateUseSubtags {
-                    canonical += "-\(val)"
-                }
-            }
-
-            self.value = canonical
-            self.language = languageSubtag
-            self.script = scriptSubtag
-            self.region = regionSubtag
-            self.variants = variantSubtags
-            self.extensions = extensionSubtags
-            self.privateUse = privateUseSubtags
+            self.init(
+                language: language,
+                extendedLanguages: extendedLanguages,
+                script: script,
+                region: region,
+                variants: variants,
+                extensions: extensions,
+                privateUse: privateUse
+            )
         }
     }
 }
 
 extension IETF.RFC.`5646`.Tag {
 
-    private static func parseLanguage(_ subtag: String) throws(IETF.RFC.`5646`.Error) -> Language {
-        let normalized = subtag.lowercased()
-
-        guard normalized.count >= 2, normalized.count <= 8 else {
-            throw IETF.RFC.`5646`.Error.invalidLanguageSubtag(subtag)
+    init(
+        language: Language?,
+        extendedLanguages: [String],
+        script: Script?,
+        region: Region?,
+        variants: [String],
+        extensions: [Extension],
+        privateUse: [String]
+    ) {
+        var value = language?.description ?? ""
+        for subtag in extendedLanguages {
+            value += "-\(subtag)"
         }
-
-        guard normalized.allSatisfy({ $0.ascii.isLetter }) else {
-            throw IETF.RFC.`5646`.Error.invalidCharacters(subtag)
+        if let script {
+            value += "-\(script.description)"
         }
-
-        if normalized.count == 2 || normalized.count == 3 {
-            do throws(ISO.`639`.Error) {
-                let iso639Code = try ISO.`639`.LanguageCode(normalized)
-                return .iso639(iso639Code)
-            } catch {
-
+        if let region {
+            value += "-\(region.description)"
+        }
+        for variant in variants {
+            value += "-\(variant)"
+        }
+        for `extension` in extensions {
+            value += "-\(`extension`.singleton)"
+            for subtag in `extension`.values {
+                value += "-\(subtag)"
+            }
+        }
+        if !privateUse.isEmpty {
+            value += value.isEmpty ? "x" : "-x"
+            for subtag in privateUse {
+                value += "-\(subtag)"
             }
         }
 
-        return .reserved(normalized)
+        self.value = value
+        self.language = language
+        self.extendedLanguages = extendedLanguages
+        self.script = script
+        self.region = region
+        self.variants = variants
+        self.extensions = extensions
+        self.privateUse = privateUse
+        self.grandfathered = nil
     }
 
-    private static func parseScript(_ subtag: String) throws(IETF.RFC.`5646`.Error) -> ISO.`15924`.Alpha4 {
-        do throws(ISO.`15924`.Alpha4.Error) {
-            return try ISO.`15924`.Alpha4(subtag)
-        } catch {
-            throw IETF.RFC.`5646`.Error.invalidScriptSubtag(subtag)
-        }
+    public init(grandfathered: Grandfathered) {
+        self.value = grandfathered.rawValue
+        self.language = nil
+        self.extendedLanguages = []
+        self.script = nil
+        self.region = nil
+        self.variants = []
+        self.extensions = []
+        self.privateUse = []
+        self.grandfathered = grandfathered
+    }
+}
+
+extension IETF.RFC.`5646`.Tag {
+
+    private static func isExtendedLanguage(_ subtag: String) -> Bool {
+        subtag.utf8.count == 3 && subtag.allSatisfy { $0.ascii.isLetter }
     }
 
-    private static func parseRegion(_ subtag: String) throws(IETF.RFC.`5646`.Error) -> Region {
-
-        if subtag.count == 2 {
-            do throws(ISO.`3166`.`1`.Alpha2.Error) {
-                let alpha2 = try ISO.`3166`.`1`.Alpha2(subtag)
-                return .alpha2(alpha2)
-            } catch {
-                let code = subtag.uppercased()
-                guard Region.isReserved(code) else {
-                    throw IETF.RFC.`5646`.Error.invalidRegionSubtag(subtag)
-                }
-                return .reserved(code)
-            }
-        }
-
-        if subtag.count == 3 {
-            do throws(ISO.`3166`.`1`.Numeric.Error) {
-                let numeric = try ISO.`3166`.`1`.Numeric(subtag)
-                return .numeric(numeric)
-            } catch {
-                return .area(try Region.Area(subtag))
-            }
-        }
-
-        throw IETF.RFC.`5646`.Error.invalidRegionSubtag(subtag)
+    private static func isScript(_ subtag: String) -> Bool {
+        subtag.utf8.count == 4 && subtag.allSatisfy { $0.ascii.isLetter }
     }
 
-    private static func parseVariant(_ subtag: String) throws(IETF.RFC.`5646`.Error) -> String {
-        let normalized = subtag.lowercased()
-
-        let startsWithDigit = normalized.first?.ascii.isDigit == true
-        let minLength = startsWithDigit ? 4 : 5
-        let maxLength = 8
-
-        guard normalized.count >= minLength, normalized.count <= maxLength else {
-            throw IETF.RFC.`5646`.Error.invalidSubtagLength(
-                subtag,
-                expected: "\(minLength)-\(maxLength) characters"
-            )
-        }
-
-        guard normalized.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else {
-            throw IETF.RFC.`5646`.Error.invalidCharacters(subtag)
-        }
-
-        return normalized
-    }
-
-    private static func looksLikeScript(_ subtag: String) -> Bool {
-        subtag.count == 4 && subtag.allSatisfy { $0.ascii.isLetter }
-    }
-
-    private static func looksLikeRegion(_ subtag: String) -> Bool {
-        (subtag.count == 2 && subtag.allSatisfy { $0.ascii.isLetter })
-            || (subtag.count == 3 && subtag.allSatisfy { $0.ascii.isDigit })
+    private static func isRegion(_ subtag: String) -> Bool {
+        (subtag.utf8.count == 2 && subtag.allSatisfy { $0.ascii.isLetter })
+            || (subtag.utf8.count == 3 && subtag.allSatisfy { $0.ascii.isDigit })
     }
 
     private static func isVariant(_ subtag: String) -> Bool {
-        let startsWithDigit = subtag.first?.ascii.isDigit == true
-        let minLength = startsWithDigit ? 4 : 5
-        return subtag.count >= minLength && subtag.count <= 8
-            && subtag.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
+        let minimum = subtag.first?.ascii.isDigit == true ? 4 : 5
+        return (minimum...8).contains(subtag.utf8.count)
     }
 
     private static func isExtensionSingleton(_ subtag: String) -> Bool {
-        subtag.count == 1 && subtag.lowercased() != "x"
-            && subtag.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
+        subtag.utf8.count == 1 && !isPrivateUseSingleton(subtag)
     }
 
     private static func isPrivateUseSingleton(_ subtag: String) -> Bool {
-        subtag.lowercased() == "x"
+        subtag == "x" || subtag == "X"
+    }
+}
+
+extension IETF.RFC.`5646`.Tag: Equatable {
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.value == rhs.value
+    }
+}
+
+extension IETF.RFC.`5646`.Tag: Hashable {
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(value)
     }
 }
 

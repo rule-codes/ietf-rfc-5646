@@ -1,4 +1,3 @@
-public import ISO_15924
 public import ISO_3166_1
 public import ISO_639
 
@@ -6,23 +5,18 @@ extension IETF.RFC.`5646`.Tag {
 
     public init(
         language: Language,
-        script: ISO.`15924`.Alpha4? = nil,
+        script: Script? = nil,
         region: Region? = nil
     ) {
-        var canonical = language.description
-        if let script {
-            canonical += "-\(script.value)"
-        }
-        if let region {
-            canonical += "-\(region.description.uppercased())"
-        }
-        self.value = canonical
-        self.language = language
-        self.script = script
-        self.region = region
-        self.variants = []
-        self.extensions = []
-        self.privateUse = []
+        self.init(
+            language: language,
+            extendedLanguages: [],
+            script: script,
+            region: region,
+            variants: [],
+            extensions: [],
+            privateUse: []
+        )
     }
 
     public init(language alpha2: ISO.`639`.Alpha2, region: ISO.`3166`.`1`.Alpha2? = nil) {

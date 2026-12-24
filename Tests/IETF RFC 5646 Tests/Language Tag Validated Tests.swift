@@ -20,8 +20,8 @@ extension `Language Tag Validated Tests` {
         }
 
         @Test
-        func `a reserved language equals the parsed tag`() throws {
-            #expect(IETF.RFC.`5646`.Tag(language: .reserved("bh")) == (try IETF.RFC.`5646`.Tag("bh")))
+        func `a language given by its subtag equals the parsed tag`() throws {
+            #expect(IETF.RFC.`5646`.Tag(language: .other(try IETF.RFC.`5646`.Tag.Language.Code("bh"))) == (try IETF.RFC.`5646`.Tag("bh")))
         }
     }
 }
