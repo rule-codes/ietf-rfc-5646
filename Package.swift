@@ -15,6 +15,9 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-5321", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/standard-library-extensions",
             branch: "main"
@@ -38,6 +41,9 @@ let package = Package(
             name: "IETF RFC 5646",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 5321", package: "ietf-rfc-5321"),
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Cardinal", package: "cardinal"),
@@ -51,6 +57,8 @@ let package = Package(
             name: "IETF RFC 5646 Tests",
             dependencies: [
                 .target(name: "IETF RFC 5646"),
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+                .product(name: "IETF RFC 5321", package: "ietf-rfc-5321"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "ISO 639", package: "iso-639"),
                 .product(name: "ISO 3166-1", package: "iso-3166-1"),
