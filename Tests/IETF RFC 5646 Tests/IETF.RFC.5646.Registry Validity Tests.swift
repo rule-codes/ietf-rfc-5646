@@ -107,8 +107,8 @@ private let text = """
     Preferred-Value: MM
     %%
     Type: region
-    Subtag: AN
-    Description: Netherlands Antilles
+    Subtag: QQ
+    Description: A private use region, deprecated only for this test
     Added: 2009-09-01
     Deprecated: 2009-09-01
     %%
@@ -160,7 +160,7 @@ private let text = """
 @Suite
 struct `IETF.RFC.5646.Registry Validity Tests` {
 
-    @Test(arguments: ["en", "zh-yue-Hant-HK", "sl-IT-rozaj-biske-1994", "x-whatever", "i-klingon", "i-default", "en-AN"])
+    @Test(arguments: ["en", "zh-yue-Hant-HK", "sl-IT-rozaj-biske-1994", "x-whatever", "i-klingon", "i-default", "en-QQ"])
     func `a tag whose subtags are registered is valid`(value: String) throws {
         let registry = try Registry(text)
         #expect(registry.invalidities(of: try Tag(value)).isEmpty)
@@ -197,7 +197,7 @@ struct `IETF.RFC.5646.Registry Validity Tests` {
         ("i-klingon", "tlh"),
         ("no-nyn", "nn"),
         ("zh-yue-Hant-HK", "yue-Hant-HK"),
-        ("en-AN", "en-AN"),
+        ("en-QQ", "en-QQ"),
         ("i-default", "i-default"),
     ])
     func `the canonical form follows the three steps`(value: String, canonical: String) throws {
