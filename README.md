@@ -1,6 +1,6 @@
 # ietf-rfc-5646
 
-Use this package when you need to check, store or compare a language tag such as en-US or zh-Hans-CN and want its subtags validated against ISO 639, ISO 15924 and ISO 3166.
+Use this package when you need to check, store or compare a language tag such as en-US or zh-Hans-CN, or to validate and canonicalize it against a language subtag registry that you give.
 
 Class: standard.
 
