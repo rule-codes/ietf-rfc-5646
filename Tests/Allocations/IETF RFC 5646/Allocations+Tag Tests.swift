@@ -2,7 +2,7 @@
     import Benchmark
     import Collection
     import IETF_RFC_5646
-    import ISO_3166
+    import ISO_3166_1
     import ISO_639
     import Parser
     import Testing
@@ -29,7 +29,7 @@
         @Test
         func `Tag init language region by hand`() {
             Self.record("IETF.RFC.`5646`.Tag.init(language:region:)", expected: 0) {
-                Benchmark.consume(IETF.RFC.`5646`.Tag(language: ISO.`639`.Alpha2.en, region: ISO.`3166`.Alpha2.au))
+                Benchmark.consume(IETF.RFC.`5646`.Tag(language: ISO.`639`.Alpha2.en, region: ISO.`3166`.`1`.Alpha2.au))
             }
         }
 

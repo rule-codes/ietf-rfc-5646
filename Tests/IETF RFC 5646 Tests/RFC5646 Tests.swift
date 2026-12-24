@@ -1,6 +1,6 @@
 import Foundation
 import ISO_15924
-import ISO_3166
+import ISO_3166_1
 import ISO_639
 import Testing
 
@@ -50,22 +50,22 @@ extension `RFC5646 Tests` {
                 #expect(enUS.value == "en-US")
                 #expect(enUS.language.description == "en")
                 #expect(enUS.script == nil)
-                #expect(enUS.region == .alpha2(try ISO.`3166`.Alpha2("US")))
+                #expect(enUS.region == .alpha2(try ISO.`3166`.`1`.Alpha2("US")))
 
                 let frFR = try IETF.RFC.`5646`.Tag("fr-FR")
                 #expect(frFR.language.description == "fr")
-                #expect(frFR.region == .alpha2(try ISO.`3166`.Alpha2("FR")))
+                #expect(frFR.region == .alpha2(try ISO.`3166`.`1`.Alpha2("FR")))
 
                 let deDE = try IETF.RFC.`5646`.Tag("de-DE")
                 #expect(deDE.language.description == "de")
-                #expect(deDE.region == .alpha2(try ISO.`3166`.Alpha2("DE")))
+                #expect(deDE.region == .alpha2(try ISO.`3166`.`1`.Alpha2("DE")))
             }
 
             @Test
             func `Tag: Language with numeric region`() throws {
                 let en840 = try IETF.RFC.`5646`.Tag("en-840")
                 #expect(en840.language.description == "en")
-                #expect(en840.region == .numeric(try ISO.`3166`.Numeric("840")))
+                #expect(en840.region == .numeric(try ISO.`3166`.`1`.Numeric("840")))
             }
 
             @Test
@@ -136,28 +136,28 @@ extension `RFC5646 Tests` {
                 #expect(zhHansCN.value == "zh-Hans-CN")
                 #expect(zhHansCN.language.description == "zh")
                 #expect(zhHansCN.script == ISO.`15924`.Alpha4.Hans)
-                #expect(zhHansCN.region == .alpha2(try ISO.`3166`.Alpha2("CN")))
+                #expect(zhHansCN.region == .alpha2(try ISO.`3166`.`1`.Alpha2("CN")))
 
                 let zhHantTW = try IETF.RFC.`5646`.Tag("zh-Hant-TW")
                 #expect(zhHantTW.script == ISO.`15924`.Alpha4.Hant)
-                #expect(zhHantTW.region == .alpha2(try ISO.`3166`.Alpha2("TW")))
+                #expect(zhHantTW.region == .alpha2(try ISO.`3166`.`1`.Alpha2("TW")))
 
                 let srLatnRS = try IETF.RFC.`5646`.Tag("sr-Latn-RS")
                 #expect(srLatnRS.language.description == "sr")
                 #expect(srLatnRS.script == ISO.`15924`.Alpha4.Latn)
-                #expect(srLatnRS.region == .alpha2(try ISO.`3166`.Alpha2("RS")))
+                #expect(srLatnRS.region == .alpha2(try ISO.`3166`.`1`.Alpha2("RS")))
             }
 
             @Test
             func `Tag: Language with variant`() throws {
                 let deCH1996 = try IETF.RFC.`5646`.Tag("de-CH-1996")
                 #expect(deCH1996.language.description == "de")
-                #expect(deCH1996.region == .alpha2(try ISO.`3166`.Alpha2("CH")))
+                #expect(deCH1996.region == .alpha2(try ISO.`3166`.`1`.Alpha2("CH")))
                 #expect(deCH1996.variants == ["1996"])
 
                 let enUSposix = try IETF.RFC.`5646`.Tag("en-US-posix")
                 #expect(enUSposix.language.description == "en")
-                #expect(enUSposix.region == .alpha2(try ISO.`3166`.Alpha2("US")))
+                #expect(enUSposix.region == .alpha2(try ISO.`3166`.`1`.Alpha2("US")))
                 #expect(enUSposix.variants == ["posix"])
             }
 
@@ -172,7 +172,7 @@ extension `RFC5646 Tests` {
             func `Tag: Language with extension`() throws {
                 let tag = try IETF.RFC.`5646`.Tag("en-US-u-ca-gregory")
                 #expect(tag.language.description == "en")
-                #expect(tag.region == .alpha2(try ISO.`3166`.Alpha2("US")))
+                #expect(tag.region == .alpha2(try ISO.`3166`.`1`.Alpha2("US")))
                 #expect(tag.extensions.count == 1)
                 #expect(tag.extensions[0].singleton == "u")
                 #expect(tag.extensions[0].values == ["ca", "gregory"])
@@ -192,7 +192,7 @@ extension `RFC5646 Tests` {
             func `Tag: Language with private use`() throws {
                 let tag = try IETF.RFC.`5646`.Tag("en-US-x-internal")
                 #expect(tag.language.description == "en")
-                #expect(tag.region == .alpha2(try ISO.`3166`.Alpha2("US")))
+                #expect(tag.region == .alpha2(try ISO.`3166`.`1`.Alpha2("US")))
                 #expect(tag.privateUse == ["internal"])
             }
 
@@ -216,7 +216,7 @@ extension `RFC5646 Tests` {
                 let tag = try IETF.RFC.`5646`.Tag("zh-Hans-CN-rozaj-u-ca-chinese-x-private")
                 #expect(tag.language.description == "zh")
                 #expect(tag.script == ISO.`15924`.Alpha4.Hans)
-                #expect(tag.region == .alpha2(try ISO.`3166`.Alpha2("CN")))
+                #expect(tag.region == .alpha2(try ISO.`3166`.`1`.Alpha2("CN")))
                 #expect(tag.variants == ["rozaj"])
                 #expect(tag.extensions.count == 1)
                 #expect(tag.extensions[0].singleton == "u")
@@ -251,7 +251,7 @@ extension `RFC5646 Tests` {
                 let tag = try IETF.RFC.`5646`.Tag(substring)
                 #expect(tag.value == "en-US")
                 #expect(tag.language.description == "en")
-                #expect(tag.region == .alpha2(try ISO.`3166`.Alpha2("US")))
+                #expect(tag.region == .alpha2(try ISO.`3166`.`1`.Alpha2("US")))
             }
 
             @Test
@@ -265,7 +265,7 @@ extension `RFC5646 Tests` {
                 #expect(tag.value == "zh-Hans-CN")
                 #expect(tag.language.description == "zh")
                 #expect(tag.script == ISO.`15924`.Alpha4.Hans)
-                #expect(tag.region == .alpha2(try ISO.`3166`.Alpha2("CN")))
+                #expect(tag.region == .alpha2(try ISO.`3166`.`1`.Alpha2("CN")))
             }
 
             @Test

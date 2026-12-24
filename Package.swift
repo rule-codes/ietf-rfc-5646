@@ -24,7 +24,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-3166", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-3166-1", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-15924", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/parser",
@@ -40,7 +40,7 @@ let package = Package(
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "ISO 639", package: "iso-639"),
-                .product(name: "ISO 3166", package: "iso-3166"),
+                .product(name: "ISO 3166-1", package: "iso-3166-1"),
                 .product(name: "ISO 15924", package: "iso-15924"),
                 .product(name: "Parser", package: "parser"),
             ]

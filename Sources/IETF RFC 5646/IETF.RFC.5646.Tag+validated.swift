@@ -1,5 +1,5 @@
 public import ISO_15924
-public import ISO_3166
+public import ISO_3166_1
 public import ISO_639
 
 extension IETF.RFC.`5646`.Tag {
@@ -25,7 +25,7 @@ extension IETF.RFC.`5646`.Tag {
         self.privateUse = []
     }
 
-    public init(language alpha2: ISO.`639`.Alpha2, region: ISO.`3166`.Alpha2? = nil) {
+    public init(language alpha2: ISO.`639`.Alpha2, region: ISO.`3166`.`1`.Alpha2? = nil) {
         self.init(
             language: .iso639(ISO.`639`.LanguageCode(alpha2: alpha2, alpha3: ISO.`639`.Alpha3(alpha2))),
             region: region.map { .alpha2($0) }

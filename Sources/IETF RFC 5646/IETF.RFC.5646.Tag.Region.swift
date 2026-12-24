@@ -1,12 +1,12 @@
-public import ISO_3166
+public import ISO_3166_1
 
 extension IETF.RFC.`5646`.Tag {
 
     @frozen public enum Region: Equatable, Hashable {
 
-        case alpha2(ISO.`3166`.Alpha2)
+        case alpha2(ISO.`3166`.`1`.Alpha2)
 
-        case numeric(ISO.`3166`.Numeric)
+        case numeric(ISO.`3166`.`1`.Numeric)
 
         case area(Area)
 

@@ -1,4 +1,4 @@
-import ISO_3166
+import ISO_3166_1
 import ISO_639
 import Testing
 
@@ -16,7 +16,7 @@ extension `Language Tag Validated Tests` {
 
         @Test
         func `a language with a region equals the parsed tag`() throws {
-            #expect(IETF.RFC.`5646`.Tag(language: ISO.`639`.Alpha2.en, region: ISO.`3166`.Alpha2.au) == (try IETF.RFC.`5646`.Tag("en-AU")))
+            #expect(IETF.RFC.`5646`.Tag(language: ISO.`639`.Alpha2.en, region: ISO.`3166`.`1`.Alpha2.au) == (try IETF.RFC.`5646`.Tag("en-AU")))
         }
 
         @Test

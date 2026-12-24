@@ -1,6 +1,6 @@
 import ASCII
 public import ISO_15924
-import ISO_3166
+import ISO_3166_1
 import ISO_639
 import Standard_Library_Extensions
 
@@ -201,8 +201,8 @@ extension IETF.RFC.`5646`.Tag {
     private static func parseRegion(_ subtag: String) throws(IETF.RFC.`5646`.Error) -> Region {
 
         if subtag.count == 2 {
-            do throws(ISO.`3166`.Alpha2.Error) {
-                let alpha2 = try ISO.`3166`.Alpha2(subtag)
+            do throws(ISO.`3166`.`1`.Alpha2.Error) {
+                let alpha2 = try ISO.`3166`.`1`.Alpha2(subtag)
                 return .alpha2(alpha2)
             } catch {
                 let code = subtag.uppercased()
@@ -214,8 +214,8 @@ extension IETF.RFC.`5646`.Tag {
         }
 
         if subtag.count == 3 {
-            do throws(ISO.`3166`.Numeric.Error) {
-                let numeric = try ISO.`3166`.Numeric(subtag)
+            do throws(ISO.`3166`.`1`.Numeric.Error) {
+                let numeric = try ISO.`3166`.`1`.Numeric(subtag)
                 return .numeric(numeric)
             } catch {
                 return .area(try Region.Area(subtag))
