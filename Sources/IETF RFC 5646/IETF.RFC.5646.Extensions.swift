@@ -48,7 +48,7 @@ extension IETF.RFC.`5646`.Extensions {
 
 extension IETF.RFC.`5646`.Extensions: CustomStringConvertible {
     public var description: String {
-        var written = records.map(\.fields)
+        var written = records.map({ $0.fields })
         if let fileDate {
             written.insert(
                 [IETF.RFC.`5646`.RecordJar.Field(unchecked: "File-Date", body: fileDate.description)],

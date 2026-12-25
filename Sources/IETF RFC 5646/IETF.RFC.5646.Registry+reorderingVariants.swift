@@ -4,7 +4,7 @@ extension IETF.RFC.`5646`.Registry {
         guard tag.variants.count > 1 else { return tag }
         var remaining = tag.variants.map { variant in
             let prefixes = record(.variant, subtag: variant)?.prefixes ?? []
-            let before = prefixes.flatMap(\.variants).filter { $0 != variant && tag.variants.contains($0) }
+            let before = prefixes.flatMap({ $0.variants }).filter { $0 != variant && tag.variants.contains($0) }
             return (variant: variant, isGeneral: prefixes.isEmpty, before: before)
         }
         remaining.sort { ($0.isGeneral ? 1 : 0, $0.variant) < ($1.isGeneral ? 1 : 0, $1.variant) }

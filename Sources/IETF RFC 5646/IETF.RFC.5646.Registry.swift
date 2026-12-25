@@ -57,6 +57,6 @@ extension IETF.RFC.`5646`.Registry: CustomStringConvertible {
 
     public var description: String {
         let date = IETF.RFC.`5646`.RecordJar.Field(unchecked: "File-Date", body: fileDate.description)
-        return IETF.RFC.`5646`.RecordJar(records: [[date]] + records.map(\.fields)).description
+        return IETF.RFC.`5646`.RecordJar(records: [[date]] + records.map({ $0.fields })).description
     }
 }
