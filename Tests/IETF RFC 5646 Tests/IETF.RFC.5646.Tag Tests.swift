@@ -171,4 +171,12 @@ struct `IETF.RFC.5646.Tag Tests` {
         #expect(try IETF.RFC.`5646`.Tag("ar-a-aaa-b-bbb-a-ccc").repeated == ["a"])
         #expect(try IETF.RFC.`5646`.Tag("en-rozaj-ROZAJ").repeated == ["rozaj"])
     }
+
+    @Test
+    func `a subtag code and a grandfathered tag are written in their registered case`() throws {
+        #expect(IETF.RFC.`5646`.Tag.Grandfathered.iKlingon.description == "i-klingon")
+        #expect(try IETF.RFC.`5646`.Tag.Language.Code("BH").description == "bh")
+        #expect(try IETF.RFC.`5646`.Tag.Region.Code("qm").description == "QM")
+        #expect(try IETF.RFC.`5646`.Tag.Script.Code("lATN").description == "Latn")
+    }
 }

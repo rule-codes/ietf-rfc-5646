@@ -1,6 +1,6 @@
 extension IETF.RFC.`5646`.Registry {
 
-    @frozen public enum Error: Swift::Error, Hashable, Sendable {
+    @frozen public enum Error: Swift::Error, Hashable {
 
         case format(IETF.RFC.`5646`.RecordJar.Error)
 

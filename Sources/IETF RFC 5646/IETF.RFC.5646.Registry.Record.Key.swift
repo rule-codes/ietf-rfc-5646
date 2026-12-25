@@ -1,6 +1,6 @@
 extension IETF.RFC.`5646`.Registry.Record {
 
-    @frozen public enum Key: Hashable, Sendable {
+    @frozen public enum Key: Hashable {
         case subtag(IETF.RFC.`5646`.Registry.Subtags)
         case tag(IETF.RFC.`5646`.Tag)
     }

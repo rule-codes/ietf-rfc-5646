@@ -1,6 +1,6 @@
 extension IETF.RFC.`5646`.RecordJar {
 
-    @frozen public struct Field: Hashable, Sendable {
+    @frozen public struct Field: Hashable {
 
         public let name: String
 

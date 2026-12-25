@@ -1,6 +1,6 @@
 extension IETF.RFC.`5646` {
 
-    @frozen public struct RecordJar: Hashable, Sendable {
+    @frozen public struct RecordJar: Hashable {
 
         public var records: [[Field]]
 
@@ -13,11 +13,6 @@ extension IETF.RFC.`5646` {
             var record: [Field] = []
             var name: String?
             var body = ""
-            var lines = String(text).utf8.split(separator: 0x0A, omittingEmptySubsequences: false)
-            if lines.last?.isEmpty == true {
-                lines.removeLast()
-            }
-
             func endField() throws(Error) {
                 guard let ended = name else { return }
                 record.append(try Field(name: ended, body: body))
@@ -25,8 +20,13 @@ extension IETF.RFC.`5646` {
                 body = ""
             }
 
-            for (offset, raw) in lines.enumerated() {
-                let number = offset + 1
+            var rest = Substring(String(text)).utf8
+            var number = 0
+            while !rest.isEmpty {
+                let end = rest.firstIndex(of: 0x0A)
+                let raw = rest[..<(end ?? rest.endIndex)]
+                rest = rest[(end.map { rest.index(after: $0) } ?? rest.endIndex)...]
+                number += 1
                 let line = String(decoding: raw.last == 0x0D ? raw.dropLast() : raw, as: UTF8.self)
                 if line.utf8.elementsEqual("%%".utf8) {
                     try endField()

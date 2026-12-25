@@ -198,6 +198,7 @@ struct `IETF.RFC.5646.Registry Validity Tests` {
         ("no-nyn", "nn"),
         ("zh-yue-Hant-HK", "yue-Hant-HK"),
         ("en-QQ", "en-QQ"),
+        ("sl-rozaj-biske", "sl-rozaj-biske"),
         ("i-default", "i-default"),
     ])
     func `the canonical form follows the three steps`(value: String, canonical: String) throws {

@@ -1,6 +1,6 @@
 extension IETF.RFC.`5646`.Tag {
 
-    @frozen public enum Grandfathered: String, CaseIterable, Sendable {
+    @frozen public enum Grandfathered: String, CaseIterable {
         case enGBOed = "en-GB-oed"
         case iAmi = "i-ami"
         case iBnn = "i-bnn"

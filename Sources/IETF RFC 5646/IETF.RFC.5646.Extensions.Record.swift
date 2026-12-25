@@ -110,13 +110,22 @@ extension IETF.RFC.`5646`.Extensions.Record {
     }
 
     public var fields: [IETF.RFC.`5646`.RecordJar.Field] {
-        let bodies = [
-            ("Identifier", String(identifier)), ("Description", description), ("Comments", comments),
-            ("Added", added.description), ("RFC", rfc), ("Authority", authority),
-            ("Contact_Email", contactEmail.address), ("Mailing_List", mailingList), ("URL", url.value),
-        ]
-        return bodies.compactMap { name, body in
-            body.map { IETF.RFC.`5646`.RecordJar.Field(unchecked: name, body: $0) }
+        var fields: [IETF.RFC.`5646`.RecordJar.Field] = []
+        fields.reserveCapacity(9)
+        func append(_ name: String, _ body: String) {
+            fields.append(IETF.RFC.`5646`.RecordJar.Field(unchecked: name, body: body))
         }
+        append("Identifier", String(identifier))
+        append("Description", description)
+        if let comments {
+            append("Comments", comments)
+        }
+        append("Added", added.description)
+        append("RFC", rfc)
+        append("Authority", authority)
+        append("Contact_Email", contactEmail.address)
+        append("Mailing_List", mailingList)
+        append("URL", url.value)
+        return fields
     }
 }

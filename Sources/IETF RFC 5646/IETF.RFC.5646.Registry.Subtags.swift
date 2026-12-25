@@ -1,6 +1,6 @@
 extension IETF.RFC.`5646`.Registry {
 
-    @frozen public struct Subtags: Hashable, Sendable {
+    @frozen public struct Subtags: Hashable {
 
         public let first: String
 
@@ -22,17 +22,17 @@ extension IETF.RFC.`5646`.Registry {
         }
 
         public init(_ text: some StringProtocol) throws(IETF.RFC.`5646`.Registry.Error) {
-            let parts = text.split(separator: ".", omittingEmptySubsequences: false)
-            switch parts.count {
-            case 1:
-                try self.init(first: String(parts[0]), last: String(parts[0]))
-
-            case 3 where parts[1].isEmpty:
-                try self.init(first: String(parts[0]), last: String(parts[2]))
-
-            default:
+            guard let dot = text.firstIndex(of: ".") else {
+                try self.init(first: String(text), last: String(text))
+                return
+            }
+            let second = text.index(after: dot)
+            guard second < text.endIndex, text[second] == ".",
+                !text[text.index(after: second)...].contains(".")
+            else {
                 throw IETF.RFC.`5646`.Registry.Error.invalidValue(field: "Subtag", body: String(text))
             }
+            try self.init(first: String(text[..<dot]), last: String(text[text.index(after: second)...]))
         }
     }
 }

@@ -1,6 +1,6 @@
 extension IETF.RFC.`5646`.Registry {
 
-    @frozen public enum Kind: String, Hashable, Sendable, CaseIterable {
+    @frozen public enum Kind: String, Hashable, CaseIterable {
         case language
         case extlang
         case script

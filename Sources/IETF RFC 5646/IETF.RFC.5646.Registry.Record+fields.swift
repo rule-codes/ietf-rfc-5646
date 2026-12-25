@@ -64,6 +64,7 @@ extension IETF.RFC.`5646`.Registry.Record {
 
     public var fields: [IETF.RFC.`5646`.RecordJar.Field] {
         var fields: [IETF.RFC.`5646`.RecordJar.Field] = []
+        fields.reserveCapacity(8 + descriptions.count + prefixes.count + comments.count)
         func append(_ name: String, _ body: String?) {
             guard let body else { return }
             fields.append(IETF.RFC.`5646`.RecordJar.Field(unchecked: name, body: body))
